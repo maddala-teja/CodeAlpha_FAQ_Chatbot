@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FAQ Chatbot</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        body { background: #343541; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; }
+       .chat-container { width: 100%; max-width: 900px; height: 95vh; background: #444654; border-radius: 8px; display: flex; flex-direction: column; overflow: hidden; }
+       .chat-header { background: #202123; color: white; padding: 16px; text-align: center; font-weight: 600; }
+       .chat-box { flex: 1; padding: 20px; overflow-y: auto; }
+       .message { margin-bottom: 20px; display: flex; gap: 12px; }
+       .avatar { width: 30px; height: 30px; border-radius: 2px; display: flex; align-items: center; justify-content: center; font-weight: bold; flex-shrink: 0; }
+       .user.avatar { background: #5436da; color: white; }
+       .bot.avatar { background: #19c37d; color: white; }
+       .bubble { color: #d1d5db; line-height: 1.6; padding-top: 4px; white-space: pre-wrap; font-size: 15px; }
+       .input-area { display: flex; padding: 16px; border-top: 1px solid #4d4d4f; background: #40414f; gap: 8px; }
+        #userInput { flex: 1; padding: 12px 16px; background: #40414f; border: 1px solid #565869; border-radius: 6px; outline: none; font-size: 16px; color: white; }
+        #sendBtn { padding: 12px 16px; background: #19c37d; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; }
+        #sendBtn:hover { background: #0fa968; }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <div class="chat-header">🤖 FAQ Bot</div>
+        <div class="chat-box" id="chatBox">
+            <div class="message">
+                <div class="avatar bot">AI</div>
+                <div class="bubble">Hello! Ask me anything from programming, college, health, money, games, or CodeAlpha.</div>
+            </div>
+        </div>
+        <div class="input-area">
+            <input type="text" id="userInput" placeholder="Type your question..." autocomplete="off">
+            <button id="sendBtn">Send</button>
+        </div>
+    </div>
+
+    <script>
+        const knowledgeBase = [
+            // ===== 1. GREETINGS & SMALL TALK =====
+            { keywords: ['hi', 'hello', 'hey', 'hlo'], answer: "Hi! What do you want to know?" },
+            { keywords: ['how are you'], answer: "I'm good! I'm a chatbot, so I don't feel things, but I'm ready to help you." },
+            { keywords: ['what is your name', 'who are you'], answer: "I'm a simple FAQ chatbot. I answer questions from my list. I don't have a real name." },
+            { keywords: ['bye', 'goodbye', 'see you'], answer: "Bye! Come back if you have more questions." },
+            { keywords: ['thank you', 'thanks', 'thx'], answer: "You're welcome! Happy to help." },
+            { keywords: ['help', 'what can you do'], answer: "Just type your question. I can answer about programming, orders, college, health, money, and more. Try asking something specific." },
+            { keywords: ['ok', 'kk', 'hmm', 'yes', 'no'], answer: "Got it! Ask me your question when you're ready." },
+
+            // ===== 2. CODEALPHA INTERNSHIP =====
+            { keywords: ['what is codealpha'], answer: "CodeAlpha gives free online internships. You do coding projects in Web Development, Python, or AI to get experience and a certificate." },
+            { keywords: ['how to submit codealpha task', 'submit codealpha'], answer: "To submit a task:\n1. Put your code on GitHub\n2. Record a short video showing your project works\n3. Make your website live using GitHub Pages\n4. Submit both links in the CodeAlpha portal" },
+            { keywords: ['codealpha certificate'], answer: "Yes, you get a certificate from CodeAlpha after you finish and submit all your tasks successfully." },
+            { keywords: ['is codealpha free'], answer: "Yes, CodeAlpha internships are 100% free. They don't charge any money." },
+            { keywords: ['codealpha deadline', 'last date codealpha'], answer: "You usually get 1 month to finish tasks from your start date. Check your CodeAlpha dashboard for your exact last date." },
+            { keywords: ['how many tasks codealpha'], answer: "There are usually 3 or 4 tasks. You need to complete at least 2 tasks to get the certificate." },
+            { keywords: ['codealpha domains'], answer: "CodeAlpha has internships for: Web Development, Python, AI/ML, Java, Android App Development, and Data Science." },
+            { keywords: ['can i use chatgpt', 'use ai codealpha'], answer: "Yes, you can use ChatGPT or other AI to learn and get help. But you must understand your own code because they might ask you questions about it." },
+            { keywords: ['github pages setup'], answer: "To make your site live: Go to your GitHub repo → Settings → Pages → Select 'main' branch → Save. Your link will be username.github.io/repo-name" },
+            { keywords: ['how to record video demo'], answer: "Use Windows Game Bar by pressing Win+G, or use OBS Studio. Record your screen showing the project working. Keep it 30-60 seconds and explain what it does." },
+            { keywords: ['codealpha duration'], answer: "The CodeAlpha internship lasts for 1 month. You can work on tasks anytime within that month." },
+
+            // ===== 3. E-COMMERCE / ORDERS =====
+            { keywords: ['cancel order', 'how to cancel'], answer: "To cancel: Open 'My Orders' → Click on your order → Press 'Cancel Order'. You can cancel for free before it ships." },
+            { keywords: ['track order', 'where is my order'], answer: "After your order ships, you'll get a tracking link by SMS or email. You can also check 'My Orders' in your account for live updates." },
+            { keywords: ['refund', 'money back', 'refund policy'], answer: "If you return an item, refund comes in 7-10 days to your bank or original payment method. If you cancel before shipping, you get full refund." },
+            { keywords: ['return product', 'how to return'], answer: "To return: Go to My Orders → Select item → Click 'Return'. Someone will pick it up from your home for free within 7 days of delivery." },
+            { keywords: ['shipping time', 'delivery days'], answer: "Normal delivery takes 3-5 days. Fast delivery takes 1-2 days. Delivery time depends on where you live." },
+            { keywords: ['payment methods', 'cod available', 'upi'], answer: "You can pay using: UPI, Debit/Credit Card, Net Banking, Wallets. Cash on Delivery is also available for orders below ₹5000." },
+            { keywords: ['change address', 'delivery address'], answer: "You can change your address only before the item is shipped. Go to My Orders → Select order → Edit Address." },
+            { keywords: ['order cancelled why'], answer: "Orders get cancelled if payment fails, item is out of stock, or address has problems. Your money will be refunded automatically in 5-7 days." },
+            { keywords: ['damaged product', 'broken item'], answer: "If item is damaged: Don't accept delivery, or take photos and raise a return request within 2 days. You'll get a replacement or full refund." },
+            { keywords: ['exchange product'], answer: "To exchange: Return the item and select 'Exchange' option. We'll pick up the old one and send a new one." },
+            { keywords: ['order id not found'], answer: "Check your email or SMS for Order ID after you place order. Or login to your account and check 'My Orders' to see all orders." },
+            { keywords: ['shipping charges'], answer: "Delivery is free for orders above ₹500. For orders below ₹500, shipping fee is around ₹40 to ₹80." },
+
+            // ===== 4. C LANGUAGE =====
+            { keywords: ['what is c', 'c language'], answer: "C is a basic programming language. It's fast and used to make operating systems and embedded devices.\n#include<stdio.h>\nint main(){\n printf(\"Hello\");\n return 0;\n}" },
+            { keywords: ['pointer c', 'what is pointer'], answer: "A pointer stores the memory address of another variable.\nint a = 10;\nint *p = &a; // p stores address of a\n*p means value at that address, so *p is 10." },
+            { keywords: ['malloc calloc', 'malloc vs calloc'], answer: "malloc and calloc give you memory while program runs.\nmalloc gives memory with garbage values.\ncalloc gives memory and makes it all zero.\nAlways use free() after, or memory gets wasted." },
+            { keywords: ['array c'], answer: "Array stores many values of same type.\nint marks[5] = {90, 85, 70, 60, 95};\nmarks[0] is 90. Index starts from 0, not 1." },
+            { keywords: ['string c'], answer: "String in C is just a character array that ends with \\0.\nchar name[] = \"Teja\";\nUse #include <string.h> for functions like strlen, strcpy." },
+            { keywords: ['structure c', 'struct c'], answer: "Structure groups different types of data.\nstruct Student{\n int id;\n char name[20];\n};\nstruct Student s1;\ns1.id = 1;" },
+            { keywords: ['function c'], answer: "Function is a block of code you can reuse.\nint add(int a, int b){\n return a+b;\n}\nCall it: int sum = add(5,3); sum becomes 8." },
+            { keywords: ['loop c', 'for loop c'], answer: "For loop repeats code.\nfor(int i=0; i<5; i++){\n printf(\"%d \", i);\n}\nThis prints: 0 1 2 3 4" },
+            { keywords: ['if else c'], answer: "If-else makes decisions.\nint age = 18;\nif(age >= 18){\n printf(\"Adult\");\n} else {\n printf(\"Minor\");\n}" },
+
+            // ===== 5. C++ =====
+            { keywords: ['what is c++', 'c++'], answer: "C++ is like C but with extra features like classes and objects. Used for games, software.\n#include<iostream>\nusing namespace std;\nint main(){\n cout<<\"Hello\";\n return 0;\n}" },
+            { keywords: ['c++ vs c'], answer: "C is procedural. C++ supports both procedural and OOP with classes.\nC++ has extra features: classes, inheritance, function overloading, STL. C++ can run most C code." },
+            { keywords: ['class object c++'], answer: "Class is a blueprint. Object is made from class.\nclass Car{\n public:\n string color;\n void start(){}\n};\nCar myCar; // myCar is object\nmyCar.color = \"red\";" },
+            { keywords: ['constructor destructor c++'], answer: "Constructor runs when object is created. Has same name as class.\nDestructor runs when object is destroyed. Has ~ symbol.\nUsed to set up and clean up." },
+            { keywords: ['inheritance c++'], answer: "Inheritance: Child class gets features from Parent class.\nclass Animal{ public: void eat(){} };\nclass Dog : public Animal{ void bark(){} };\nNow Dog can eat() and bark()." },
+            { keywords: ['polymorphism c++'], answer: "Polymorphism = one name, many forms.\nOverloading: Same function name, different parameters.\nOverriding: Child class changes parent's function." },
+            { keywords: ['stl vector c++'], answer: "STL = ready-made tools. vector is like an array that can grow.\n#include<vector>\nvector<int> v;\nv.push_back(10); // add 10\nsort(v.begin(), v.end()); // sort it" },
+            { keywords: ['pointer c++'], answer: "Pointer in C++:\nint x = 5;\nint *ptr = &x;\ncout << *ptr; // prints 5\n*ptr = 20; // x becomes 20\nAlso used with 'new' and 'delete' for memory." },
+            { keywords: ['new delete c++'], answer: "new gives memory, delete frees it.\nint *p = new int; // get memory\n*p = 10;\ndelete p; // free memory\nint *arr = new int[5];\ndelete[] arr; // for arrays" },
+
+            // ===== 6. JAVA =====
+            { keywords: ['what is java'], answer: "Java is a popular language. Write code once, run anywhere using JVM.\npublic class Main{\n public static void main(String[] args){\n System.out.println(\"Hello\");\n }\n}" },
+            { keywords: ['jvm jdk jre'], answer: "JDK: Tools to make Java programs.\nJRE: Needed to run Java programs.\nJVM: Runs the code. It's inside JRE.\nYou write.java file → compile to.class → JVM runs it." },
+            { keywords: ['string java'], answer: "In Java, String cannot be changed after creating.\nString s = \"Hi\";\ns.concat(\"There\"); // s is still \"Hi\"\ns = s.concat(\"There\"); // now s is \"HiThere\"\nUse StringBuilder to change text." },
+            { keywords: ['exception java', 'try catch java'], answer: "Exception = error while running.\ntry{\n int a = 10/0;\n} catch(Exception e){\n System.out.println(\"Error!\");\n}\nThis stops program from crashing." },
+            { keywords: ['inheritance java'], answer: "Java Inheritance:\nclass Animal{ void eat(){} }\nclass Dog extends Animal{ void bark(){} }\nJava allows only 1 parent class. Use 'extends' keyword." },
+            { keywords: ['interface abstract java'], answer: "Abstract class: Can have some complete methods. Use 'extends'.\nInterface: All methods empty. Use 'implements'. One class can implement many interfaces." },
+            { keywords: ['array java'], answer: "Java Array:\nint[] arr = new int[5];\nint[] arr = {1,2,3,4,5};\narr.length gives size. Index 0 to length-1." },
+            { keywords: ['arraylist java'], answer: "ArrayList: Array that can grow.\nimport java.util.ArrayList;\nArrayList<Integer> list = new ArrayList<>();\nlist.add(10); list.get(0);" },
+            { keywords: ['static java'], answer: "static means belongs to class, not object.\nstatic int count; // shared by all objects\nstatic void method(){} // call without making object\nMain method is static." },
+
+            // ===== 7. PYTHON =====
+            { keywords: ['what is python'], answer: "Python is an easy language. Good for beginners, AI, websites, automation.\nprint('Hello')\nNo semicolons needed. Uses spaces to group code." },
+            { keywords: ['list python'], answer: "Python List: Can store many items, can change.\nnums = [1,2,3]\nnums.append(4) // adds 4\nnums[0] = 10 // change first item\nAllows duplicate values." },
+            { keywords: ['tuple vs list', 'tuple python'], answer: "List: Changeable, uses []\nTuple: Cannot change, uses ()\ncoords = (10,20)\nTuple is faster. Use tuple for fixed data." },
+            { keywords: ['dictionary python', 'dict python'], answer: "Dictionary: Stores key-value pairs.\nstudent = {'name':'Teja','age':21}\nprint(student['name']) // Teja\nstudent['course'] = 'BTech' // adds new" },
+            { keywords: ['lambda python'], answer: "Lambda: Small nameless function.\nsquare = lambda x: x*x\nprint(square(5)) // 25\nUsed with map() and filter()." },
+            { keywords: ['loop python', 'for loop python'], answer: "For loop Python:\nfor i in range(5):\n print(i)\nPrints 0 1 2 3 4\nfor item in list:\n print(item)" },
+            { keywords: ['function python'], answer: "Function Python:\ndef add(a, b):\n return a+b\n\nresult = add(5,3)\nUse 'def' keyword. Spaces matter." },
+            { keywords: ['numpy pandas'], answer: "NumPy: For math with arrays, very fast.\nimport numpy as np\nPandas: For data tables, reads CSV files.\nimport pandas as pd" },
+            { keywords: ['pip install'], answer: "pip installs Python packages.\nOpen terminal and type:\npip install numpy\npip install pandas\npip install requests" },
+            { keywords: ['if else python'], answer: "If-else Python:\nage = 18\nif age >= 18:\n print('Adult')\nelif age >= 13:\n print('Teen')\nelse:\n print('Child')\nUse elif, not else if." },
+
+            // ===== 8. WEB DEV =====
+            { keywords: ['what is html'], answer: "HTML builds the structure of web pages using tags.\n<h1>Big Heading</h1>\n<p>Paragraph text</p>\n<a href='link'>Click</a>\n<div>Box</div>" },
+            { keywords: ['what is css'], answer: "CSS makes HTML look good - colors, fonts, layout.\np{\n color: blue;\n font-size: 16px;\n}\nPut CSS in <style> tag or separate.css file." },
+            { keywords: ['what is javascript', 'what is js'], answer: "JavaScript makes websites interactive.\nconsole.log('Hello');\nlet x = 10;\nIt can change HTML, check forms, get data from server." },
+            { keywords: ['div span html', 'div vs span'], answer: "div: Big box, starts on new line. Used for layouts.\nspan: Small inline text, no new line. Used to color part of a sentence.\n<div>Block</div> <span>Inline</span>" },
+            { keywords: ['css box model'], answer: "Every box has: Content in middle, then Padding, then Border, then Margin outside.\nTotal width = content + padding + border + margin.\nUse box-sizing: border-box; to make it easier." },
+            { keywords: ['flex grid css', 'flexbox'], answer: "Flexbox: Arranges items in 1 row OR 1 column. display: flex;\nGrid: Arranges in rows AND columns. display: grid;\nUse Grid for page layout, Flex for navbar/items." },
+            { keywords: ['responsive website'], answer: "Responsive = looks good on mobile and desktop.\nUse:\n@media (max-width: 600px){\n body{ font-size: 14px; }\n}\nAlso use % instead of px for widths." },
+            { keywords: ['dom javascript'], answer: "DOM = Structure of webpage. JS can change it.\ndocument.getElementById('demo').innerHTML = 'New text';\nThis finds element with id='demo' and changes its text." },
+            { keywords: ['api fetch javascript'], answer: "Fetch gets data from internet.\nfetch('url')\n.then(res => res.json())\n.then(data => console.log(data));\nUsed to get data from APIs." },
+            { keywords: ['let const var', 'var let const'], answer: "var: Old way, avoid it.\nlet: New way, can change value.\nconst: Cannot change after set.\nUse const by default, use let if you need to change." },
+            { keywords: ['arrow function js'], answer: "Arrow function: Short way to write functions.\nNormal: function add(a,b){return a+b}\nArrow: const add = (a,b) => a+b\nIf 1 line, 'return' is automatic." },
+            { keywords: ['promise async await'], answer: "Promises handle waiting tasks.\nfetch(url).then(res => res.json())\n\nAsync/await is easier:\nasync function get(){\n const data = await fetch(url);\n}\nAwait waits for task to finish." },
+
+            // ===== 9. DSA - DATA STRUCTURES =====
+            { keywords: ['what is dsa'], answer: "DSA = Data Structures and Algorithms.\nData Structures: Ways to store data like Array, List, Tree.\nAlgorithms: Steps to solve problems like Sorting, Searching.\nImportant for coding interviews." },
+            { keywords: ['array data structure'], answer: "Array: Stores items in a line in memory. Index starts at 0.\nFast to read: O(1)\nSlow to insert/delete in middle: O(n)\nSize is fixed in most languages." },
+            { keywords: ['linked list'], answer: "Linked List: Items linked like a chain. Each item has data and link to next.\nGood: Easy to insert/delete at start O(1)\nBad: Slow to find item O(n)\nUses more memory than array." },
+            { keywords: ['stack data structure'], answer: "Stack: LIFO - Last In First Out. Like a stack of plates.\nPush: Add to top\nPop: Remove from top\nUsed in: Undo button, function calls." },
+            { keywords: ['queue data structure'], answer: "Queue: FIFO - First In First Out. Like a line at shop.\nEnqueue: Add at back\nDequeue: Remove from front\nUsed in: Printers, CPU tasks." },
+            { keywords: ['binary tree'], answer: "Binary Tree: Each item can have max 2 children - left and right.\nTypes of going through tree: Inorder, Preorder, Postorder.\nUsed in searching, file systems." },
+            { keywords: ['bst', 'binary search tree'], answer: "BST: Binary tree where left child is smaller, right child is bigger than parent.\nMakes searching fast: O(log n)\nInorder of BST gives sorted order." },
+            { keywords: ['graph bfs dfs'], answer: "Graph: Items connected by lines. Like a map.\nBFS: Go level by level using Queue.\nDFS: Go deep first using Stack or Recursion.\nUsed in: Google Maps, Social networks." },
+            { keywords: ['heap data structure'], answer: "Heap: Special tree. Max-Heap: Parent bigger than children. Min-Heap: Parent smaller.\nUsed in: Priority Queue, Heap Sort.\nGet max/min item in O(1)." },
+            { keywords: ['hash table', 'hashmap'], answer: "Hash Table: Stores key-value pairs. Uses hash function to find location.\nAverage O(1) for add/find/delete.\nExample: Dictionary in Python, HashMap in Java.\nProblem: Collision when 2 keys get same location." },
+
+            // ===== 10. DSA - ALGORITHMS =====
+            { keywords: ['time complexity', 'big o'], answer: "Big O tells how slow code gets with more data.\nO(1): Constant - same time always. Like array access.\nO(log n): Binary search.\nO(n): Loop through all. Linear search.\nO(n²): Nested loops. Bubble sort." },
+            { keywords: ['bubble sort'], answer: "Bubble Sort: Compare neighbors, swap if wrong order. Repeat.\nO(n²) - slow for big data.\nSimple but not used in real projects." },
+            { keywords: ['quick sort'], answer: "Quick Sort: Pick pivot, put smaller left, bigger right. Repeat for parts.\nO(n log n) average, O(n²) worst.\nFast in practice, used often." },
+            { keywords: ['merge sort'], answer: "Merge Sort: Divide array in half, sort halves, merge them.\nO(n log n) always. Stable sort.\nUses extra memory." },
+            { keywords: ['binary search'], answer: "Binary Search: Works only on sorted array.\nCheck middle, if not found, search left or right half.\nO(log n) - very fast.\nint binarySearch(int arr[], int x){\n int l=0, r=n-1;\n while(l<=r){\n int m=(l+r)/2;\n if(arr[m]==x) return m;\n if(arr[m]<x) l=m+1; else r=m-1;\n }\n}" },
+            { keywords: ['linear search'], answer: "Linear Search: Check each item one by one from start.\nO(n) - slow for big data.\nWorks on unsorted array.\nint search(int arr[], int n, int x){\n for(int i=0;i<n;i++){\n if(arr[i]==x) return i;\n }\n return -1;\n}" },
+            { keywords: ['recursion'], answer: "Recursion: Function calls itself. Must have base case to stop.\nExample factorial:\nint fact(int n){\n if(n==0) return 1; // base\n return n*fact(n-1);\n}\nUses stack memory." },
+            { keywords: ['dynamic programming', 'dp'], answer: "DP: Solve problem by solving small parts and saving answers to avoid repeat work.\n2 ways: Memoization top-down with recursion, Tabulation bottom-up with loops.\nUsed for: Fibonacci, Knapsack, Longest path." },
+
+            // ===== 11. DBMS =====
+            { keywords: ['what is dbms'], answer: "DBMS: Software to store and manage data in databases. Like MySQL, Oracle.\nFunctions: Store, retrieve, update, delete data safely.\nACID properties ensure data is correct." },
+            { keywords: ['sql vs nosql'], answer: "SQL: Uses tables with rows/columns. Fixed structure. MySQL, PostgreSQL. Good for complex relations.\nNoSQL: Flexible structure. MongoDB uses documents. Good for big data, fast changes." },
+            { keywords: ['primary key foreign key'], answer: "Primary Key: Uniquely identifies each row. Cannot be null or duplicate. Like Aadhar number.\nForeign Key: Links to primary key in another table. Creates relation between tables." },
+            { keywords: ['normalization', '1nf 2nf 3nf'], answer: "Normalization: Organize data to remove duplication.\n1NF: Each cell has single value.\n2NF: No partial dependency on key.\n3NF: No transitive dependency.\nReduces storage and errors." },
+            { keywords: ['sql join types'], answer: "SQL Joins combine tables:\nINNER JOIN: Only matching rows from both.\nLEFT JOIN: All rows from left table + matches from right.\nRIGHT JOIN: All from right + matches from left.\nFULL JOIN: All rows from both." },
+            { keywords: ['select query sql'], answer: "SELECT gets data from table.\nSELECT * FROM students; // all columns all rows\nSELECT name FROM students WHERE age>18; // filter\nSELECT * FROM students ORDER BY marks DESC; // sort" },
+            { keywords: ['insert update delete sql'], answer: "INSERT: INSERT INTO students VALUES(1,'Teja',20);\nUPDATE: UPDATE students SET age=21 WHERE id=1;\nDELETE: DELETE FROM students WHERE id=1;" },
+            { keywords: ['acid properties'], answer: "ACID for database transactions:\nAtomicity: All or nothing.\nConsistency: Data stays valid.\nIsolation: Transactions don't interfere.\nDurability: Saved data stays after crash." },
+
+            // ===== 12. OPERATING SYSTEM =====
+            { keywords: ['what is os'], answer: "OS: Software that manages computer hardware and other software.\nJobs: Runs programs, manages memory, files, devices.\nExamples: Windows, Linux, macOS, Android." },
+            { keywords: ['process vs thread'], answer: "Process: Running program. Has own memory. Heavy.\nThread: Small part of process. Shares process memory. Light.\nOne process can have many threads. Chrome uses many processes." },
+            { keywords: ['cpu scheduling', 'fcfs sjf rr'], answer: "CPU Scheduling: Decides which process runs.\nFCFS: First Come First Serve.\nSJF: Shortest Job First - best avg wait time.\nRound Robin: Each gets small time slice, fair." },
+            { keywords: ['deadlock os'], answer: "Deadlock: 2+ processes wait for each other forever.\n4 conditions needed: Mutual exclusion, Hold and wait, No preemption, Circular wait.\nPrevention: Break any one condition." },
+            { keywords: ['paging segmentation'], answer: "Paging: Divide memory into fixed size blocks. No external fragmentation.\nSegmentation: Divide into variable size logical parts like code, data.\nBoth help manage memory." },
+            { keywords: ['virtual memory'], answer: "Virtual memory: Uses hard disk as extra RAM.\nPage fault: When needed data not in RAM, OS loads from disk.\nAllows running big programs with small RAM." },
+            { keywords: ['semaphore os'], answer: "Semaphore: Tool to control access to shared resource.\nBinary: 0 or 1, like lock.\nCounting: 0 to n, like limited seats.\nUsed to avoid race conditions." },
+            { keywords: ['page fault'], answer: "Page fault: CPU needs data page that is not in RAM.\nOS pauses process, loads page from disk to RAM, then continues.\nToo many page faults = system slow." },
+
+            // ===== 13. COMPUTER NETWORKS =====
+            { keywords: ['osi model', 'osi layers'], answer: "OSI has 7 layers:\n7.Application: HTTP, FTP\n6.Presentation: Encryption\n5.Session: Start/end connection\n4.Transport: TCP, UDP\n3.Network: IP, Router\n2.Data Link: MAC, Switch\n1.Physical: Cables\nData goes down when sending, up when receiving." },
+            { keywords: ['tcp udp'], answer: "TCP: Reliable, makes connection, order guaranteed, slower. Used for web, email, file transfer.\nUDP: Fast, no connection, no guarantee, no order. Used for video call, games, DNS." },
+            { keywords: ['ip address', 'ipv4 ipv6'], answer: "IP Address: Number that identifies device on network.\nIPv4: 32-bit like 192.168.1.1. About 4 billion addresses.\nIPv6: 128-bit like 2001:db8::1. Huge number of addresses.\nPrivate IPs: 192.168.x.x, 10.x.x.x for local networks." },
+            { keywords: ['http https'], answer: "HTTP: Port 80, data not encrypted, not safe for passwords.\nHTTPS: Port 443, data encrypted with SSL/TLS, safe.\nAlways use HTTPS for login, payments. See lock icon in browser." },
+            { keywords: ['dns', 'what is dns'], answer: "DNS: Domain Name System. Converts website names to IP addresses.\nYou type google.com, DNS finds 142.250.185.46.\nLike phonebook for internet." },
+            { keywords: ['router switch'], answer: "Router: Connects different networks like home to internet. Uses IP address. Layer 3.\nSwitch: Connects devices in same network. Uses MAC address. Layer 2." },
+            { keywords: ['mac address'], answer: "MAC: Physical address of network card. 48-bit like 00:1A:2B:3C:4D:5E.\nUnique for each device. Used in Layer 2. Cannot change." },
+            { keywords: ['lan wan man'], answer: "LAN: Local Area Network. Small area like home, office.\nWAN: Wide Area Network. Large area like internet.\nMAN: Metropolitan Area Network. City size." },
+
+            // ===== 14. OOP CONCEPTS =====
+            { keywords: ['what is oop'], answer: "OOP = Object Oriented Programming.\n4 Pillars:\n1.Encapsulation: Bundle data+methods, hide data\n2.Abstraction: Hide details, show features\n3.Inheritance: Child gets parent features\n4.Polymorphism: Many forms" },
+            { keywords: ['4 pillars of oop'], answer: "4 Pillars of OOP:\n1.Encapsulation: Keep data safe inside class\n2.Abstraction: Show what it does, hide how\n3.Inheritance: Reuse code from parent\n4.Polymorphism: Same name, different behavior" },
+            { keywords: ['encapsulation'], answer: "Encapsulation: Wrap data and methods together in class. Make data private, access via public methods.\nclass Bank{\n private: int balance;\n public: void deposit(int amt){balance+=amt;}\n};" },
+            { keywords: ['abstraction'], answer: "Abstraction: Hide complex details, show only necessary features.\nExample: Car has start() method. You don't need to know engine working.\nAchieved via Abstract class or Interface." },
+            { keywords: ['inheritance types'], answer: "Types of Inheritance:\nSingle: 1 parent 1 child\nMultiple: Child has 2+ parents\nMultilevel: Grandparent→Parent→Child\nHierarchical: 1 parent many children\nHybrid: Mix of above" },
+            { keywords: ['polymorphism'], answer: "Polymorphism: One interface, many implementations.\nOverloading: Same function name, different parameters. Compile time.\nOverriding: Child changes parent method. Runtime." },
+            { keywords: ['method overloading'], answer: "Method Overloading: Same name, different parameters.\nint add(int a, int b){return a+b;}\ndouble add(double a, double b){return a+b;}\nCompiler decides which to call based on arguments." },
+            { keywords: ['method overriding'], answer: "Method Overriding: Child class provides specific implementation of parent method.\nclass Parent{ virtual void show(){cout<<\"Parent\";} }\nclass Child:public Parent{ void show(){cout<<\"Child\";} }\nRuntime polymorphism." },
+            { keywords: ['class vs object'], answer: "Class: Blueprint or template. Like car design.\nObject: Instance created from class. Like actual car.\nclass Car{ string color; };\nCar myCar; // object\nmyCar.color = \"red\";" },
+
+                        // ===== 15. COLLEGE / BTECH CONTINUED =====
+            { keywords: ['backlog exam', 'supply exam'], answer: "Backlog exams are held with next semester exams. Apply through college portal when notification comes. Separate fee for each subject." },
+            { keywords: ['internship certificate college'], answer: "For college internship certificate: Submit your internship report and completion letter from company to your department HOD as per their format." },
+            { keywords: ['project ideas final year'], answer: "Final year project ideas:\n1. E-commerce website\n2. Chatbot using AI\n3. Face recognition attendance system\n4. Stock price prediction ML\n5. IoT home automation\nChoose based on your interest and skills." },
+            { keywords: ['cgpa to percentage'], answer: "CGPA to Percentage: Usually Percentage = CGPA × 9.5\nExample: 8.0 CGPA = 8 × 9.5 = 76%\nBut formula varies by university. Check your university rules." },
+            { keywords: ['how to increase cgpa'], answer: "To increase CGPA:\n1. Score high in low credit subjects\n2. Do better in next semesters\n3. Some colleges allow reappearing for improvement\n4. Focus on internals and assignments\nHigher semesters usually have more weight." },
+
+            // ===== 16. CAREER =====
+            { keywords: ['how to make resume'], answer: "Resume tips:\n1. Keep 1 page for freshers\n2. Projects are more important than CGPA\n3. Add GitHub and LinkedIn links\n4. Use action words: Built, Developed, Led\n5. No photo or personal details needed\n6. Customize for each job" },
+            { keywords: ['resume for fresher'], answer: "Fresher Resume Order:\n1. Name, Contact, LinkedIn, GitHub\n2. Objective or Summary\n3. Education\n4. Projects with tech used\n5. Skills\n6. Internships\n7. Achievements\nKeep it 1 page." },
+            { keywords: ['interview preparation'], answer: "Interview prep:\n1. Know everything on your resume\n2. Revise DSA basics, OOP, DBMS\n3. Practice: Tell me about yourself\n4. Research the company\n5. Prepare 2-3 questions to ask them\n6. Do mock interviews" },
+            { keywords: ['how to get job fresher'], answer: "Getting job as fresher:\n1. Build 2-3 strong projects and put on GitHub\n2. Keep GitHub active with commits\n3. Make LinkedIn profile professional\n4. Apply on Naukri, LinkedIn, AngelList\n5. Network, ask for referrals\n6. Do internships first if possible" },
+            { keywords: ['github profile tips'], answer: "GitHub profile tips:\n1. Pin your best 6 projects\n2. Write good README with screenshots\n3. Commit code regularly for green graph\n4. Contribute to open source\n5. Use Profile README feature\n6. Give repos clear names" },
+            { keywords: ['linkedin profile tips'], answer: "LinkedIn tips:\n1. Professional photo\n2. Headline: Your role + skills\n3. About: Your story and goals\n4. Add projects with links\n5. List skills, get endorsements\n6. Post content, comment on others\n7. Connect with 500+ people" },
+            { keywords: ['hr interview questions'], answer: "Common HR questions:\n1. Tell me about yourself\n2. Your strengths and weaknesses\n3. Why this company?\n4. Where do you see yourself in 5 years?\n5. Why should we hire you?\n6. Salary expectations?\nUse STAR method: Situation, Task, Action, Result." },
+            { keywords: ['technical interview tips'], answer: "Tech interview tips:\n1. Revise DSA, OOP, DBMS, OS, CN basics\n2. Explain your projects clearly\n3. Think out loud while coding\n4. Ask questions if problem unclear\n5. Test code with examples\n6. Talk about time complexity\n7. Be honest if you don't know" },
+
+            // ===== 17. HEALTH - GENERAL =====
+            { keywords: ['fever treatment'], answer: "For fever: Take rest, drink lots of water, use cold wet cloth on forehead. Take paracetamol 500mg if temp above 100°F, every 6 hours. See doctor if fever stays >3 days or goes above 103°F." },
+            { keywords: ['cold cough remedy'], answer: "For cold/cough: Do steam inhalation 2 times daily, drink warm water with honey and ginger. Cetirizine tablet for runny nose. Rest well. See doctor if symptoms stay >10 days or breathing problem." },
+            { keywords: ['headache relief'], answer: "Headache relief: Drink 3-4 glasses water, rest in dark quiet room, paracetamol if needed. Avoid phone/laptop screen. See doctor if sudden severe headache or with vomiting." },
+            { keywords: ['diabetes normal range'], answer: "Diabetes: Normal fasting blood sugar 70-100 mg/dL. After food <140 mg/dL. Manage with less sugar, exercise 30min daily, medicines if doctor gives. Check sugar regularly." },
+            { keywords: ['bp normal range'], answer: "Normal BP is 120/80 mmHg. High BP is above 140/90. Low BP is below 90/60. Control with less salt, exercise, no smoking, less stress. Check BP regularly." },
+            { keywords: ['stomach pain acidity'], answer: "For acidity/gas: Avoid spicy, oily food. Don't lie down right after eating. Antacid like Gelusil or ENO helps. Drink jeera water. See doctor if severe pain or black stool." },
+            { keywords: ['first aid for cut'], answer: "First aid for cut: Wash your hands, clean wound with clean water, press with cloth to stop bleeding, apply antiseptic like Dettol, cover with bandage. Get tetanus shot if rusty object. Go to doctor if deep cut." },
+            { keywords: ['burn treatment'], answer: "For burns: Put under cool running water for 10-20 minutes. Don't use ice. Don't burst blisters. Apply aloe vera or burn cream. Cover with clean cloth. See doctor if big area or 2nd/3rd degree burn." },
+            { keywords: ['vitamin d deficiency'], answer: "Vitamin D deficiency signs: Tired, bone pain, hair loss. Get from: Sunlight 15min daily morning, egg yolk, fish, milk. Blood test name: 25-OH Vitamin D. Normal: 30-100 ng/mL. Take supplements if doctor says." },
+            { keywords: ['bmi calculator'], answer: "BMI = weight in kg divided by height in meters squared. BMI = kg / (m × m). Less than 18.5: Underweight. 18.5-24.9: Normal. 25-29.9: Overweight. Above 30: Obese. This is basic guide only." },
+            { keywords: ['how to reduce weight'], answer: "Weight loss: Eat fewer calories than you burn. Exercise 30min daily - walking, running. Eat protein, vegetables, fruits. Avoid sugar, junk food, cold drinks. Sleep 7-8 hours. Drink water. Lose 0.5-1kg per week is safe." },
+
+            // ===== 18. FINANCE =====
+            { keywords: ['what is sip'], answer: "SIP = Systematic Investment Plan. You invest fixed amount like ₹500 or ₹1000 every month in mutual funds. Good for long term wealth. Start small, increase later. Don't stop SIP when market falls." },
+            { keywords: ['stock market basics'], answer: "Stock market: You buy small part of company called shares. Price goes up and down. Long term investing is safer than daily trading. Research company before buying. You can lose money, so invest carefully." },
+            { keywords: ['income tax slabs'], answer: "Income Tax India new regime: 0-3 lakh: 0%. 3-7 lakh: 5%. 7-10 lakh: 10%. 10-12 lakh: 15%. 12-15 lakh: 20%. Above 15 lakh: 30%. Save tax using 80C investments up to 1.5 lakh." },
+            { keywords: ['how to calculate emi'], answer: "EMI depends on: Loan amount, Interest rate, Time period. Higher credit score = lower interest. Don't take loan if EMI is more than 40% of salary. Use online EMI calculator for exact amount." },
+            { keywords: ['what is upi'], answer: "UPI = Instant money transfer using phone. Works 24x7. Daily limit usually ₹1 lakh. Safe if you never share UPI PIN with anyone. Always check name before sending money." },
+            { keywords: ['credit score cibil'], answer: "CIBIL Score: 300 to 900. Above 750 is good. To improve: Pay all EMI and credit card bills on time. Use less than 30% of credit limit. Don't apply for many loans at once." },
+            { keywords: ['credit card tips'], answer: "Credit card tips: Always pay full bill before due date to avoid 36-48% yearly interest. Use less than 30% of limit for good credit score. Reward points expire, use them." },
+            { keywords: ['fd interest rate'], answer: "FD = Fixed Deposit. Safe investment. Current interest around 6-7.5% per year. Time: 7 days to 10 years. If you break FD early, bank charges 0.5-1% penalty." },
+            { keywords: ['health insurance importance'], answer: "Health insurance pays hospital bills. Take ₹5-10 lakh cover for family. Buy when young for low premium. Don't mix insurance and investment. Term insurance for life cover." },
+            { keywords: ['crypto basics'], answer: "Crypto = Digital money like Bitcoin. Very risky, price changes a lot. Can become zero. In India 30% tax on profit. Invest only money you can afford to lose. Use WazirX or CoinDCX app." },
+            { keywords: ['mutual fund vs fd'], answer: "FD: Safe, fixed 6-7% return, no risk.\nMutual Fund: Market based, 10-12% long term average, has risk.\nFD for safety and short term. MF for long term growth. Keep both." },
+            { keywords: ['how to save tax'], answer: "Save tax: 80C invest 1.5 lakh in PPF, ELSS, LIC. 80D health insurance. NPS extra 50k. HRA if you pay rent. Home loan interest. Invest before 31st March." },
+
+            // ===== 19. GAMING =====
+            { keywords: ['valorant tips'], answer: "Valorant tips: Learn 2-3 agents well. Keep crosshair at head level. Lower sensitivity like 0.4 at 800 DPI for better aim. Use headphones for footsteps. Communicate with team. Practice in Range daily." },
+            { keywords: ['bgmi sensitivity'], answer: "BGMI sensitivity: Turn on Gyroscope. Camera 120%, ADS 80% is good start. Use 3-finger or 4-finger claw for better control. Practice in Training Ground. Copy pro player settings and adjust." },
+            { keywords: ['minecraft beginners'], answer: "Minecraft Day 1: Punch tree for wood, make Crafting Table, make Wooden Pickaxe, find coal and food, build small house before night. Sleep in bed to skip night. Diamond at Y level -59." },
+            { keywords: ['gaming pc build'], answer: "Budget Gaming PC: CPU Ryzen 5 5600, GPU RTX 3060, RAM 16GB, SSD 512GB, PSU 550W. Total around ₹55k. Can play all games at 1080p. Balance budget based on games you play." },
+            { keywords: ['increase fps games'], answer: "Increase FPS: Lower graphics settings to Medium/Low, update graphics drivers, close Chrome and other apps, set Windows power plan to High Performance, turn on Game Mode. 60 FPS is smooth." },
+            { keywords: ['mouse dpi sensitivity'], answer: "Mouse DPI: Low DPI 400-800 + low in-game sens = better aim for shooters. High DPI 1600+ = faster turns. eDPI = DPI × in-game sensitivity. Pro players use 200-400 eDPI." },
+            { keywords: ['gta 5 cheats'], answer: "GTA 5 PC cheats: HIGHEX = explosive bullets. TURTLE = full health armor. CATCHME = fast run. PAINKILLER = invincible 5min. Use phone cheats too. Cheats disable achievements." },
+            { keywords: ['free fire tips'], answer: "Free Fire tips: Land in less crowded places, use Gloo Wall for cover, aim for head, use headphones, practice drag headshot, customize HUD for 3-4 finger claw." },
+
+            // ===== 20. OTHER TECH =====
+            { keywords: ['what is git'], answer: "Git: Tool to track code changes. Saves history of your code. Commands: git init, git add ., git commit -m 'message', git push. Helps work with team without losing code." },
+            { keywords: ['what is github'], answer: "GitHub: Website to store code online using Git. Free for public projects. Others can see your code, you can work together. Also gives free website hosting via GitHub Pages." },
+            { keywords: ['what is api'], answer: "API: Way for software to talk to other software. Like restaurant menu. REST API uses internet: GET to read data, POST to create data, PUT to update, DELETE to remove. Returns JSON data." },
+            { keywords: ['what is json'], answer: "JSON: Format to store and send data. Uses key-value pairs.\n{\n 'name': 'Teja',\n 'age': 21,\n 'skills': ['Python', 'JS']\n}\nLightweight, easy to read. Used in APIs." },
+            { keywords: ['what is vs code'], answer: "VS Code: Free code editor from Microsoft. Supports all languages with extensions. Features: Auto-complete, debugging, terminal, Git. Extensions: Python, Prettier, Live Server make it powerful." },
+            { keywords: ['what is ai ml'], answer: "AI: Make machines do human-like tasks.\nML: Part of AI where machines learn from data without direct programming.\nExamples: Netflix recommendations, Google Translate, Face unlock, Chatbots." },
+            { keywords: ['what is cloud'], answer: "Cloud: Using someone else's computers over internet instead of your own. AWS, Azure, Google Cloud give storage, servers, databases on rent. Pay only for what you use. No need to buy hardware." },
+            { keywords: ['what is aws'], answer: "AWS: Amazon Web Services. Biggest cloud platform.\nServices: EC2 virtual computers, S3 file storage, RDS databases, Lambda run code without server.\nPay-as-you-go pricing." },
+            { keywords: ['database mysql mongodb'], answer: "Database stores data.\nSQL: MySQL, PostgreSQL use tables with rows/columns. Fixed structure. Good for complex relations.\nNoSQL: MongoDB uses documents. Flexible structure. Good for big data, fast changes." },
+            { keywords: ['react js basics'], answer: "React: JavaScript library for making websites. Made by Facebook.\nComponent-based: Make small parts and combine.\nUses JSX, Virtual DOM for speed.\nfunction App(){\n return <h1>Hello</h1>;\n}" },
+
+            // ===== 21. GENERAL =====
+            { keywords: ['current time'], answer: `Current time is ${new Date().toLocaleTimeString()}.` },
+            { keywords: ['today date'], answer: `Today is ${new Date().toDateString()}.` },
+            { keywords: ['tell me a joke'], answer: "Why do programmers prefer dark mode? Because light attracts bugs! Why did the developer go broke? He used up all his cache. Why was the JavaScript developer sad? He didn't null his feelings." },
+            { keywords: ['motivation quote'], answer: "Every expert was once a beginner. Consistency beats intensity. Small progress every day adds up to big results. Keep learning and building!" },
+            { keywords: ['weather'], answer: "I cannot check live weather. Please use weather app on your phone or search 'weather in your city' on Google for current forecast." },
+            { keywords: ['latest news'], answer: "I don't have live news access. Check Google News, Inshorts app, or your favorite news website for latest updates." },
+            { keywords: ['how to contact support'], answer: "I'm a demo chatbot running in your browser. For real help, check the official website or help section of the service you are using. Look for 'Contact Us' or 'Support' page." },
+            { keywords: ['who created you'], answer: "I was created by developers as a simple FAQ chatbot program. I run on JavaScript code to match your questions with answers in my list." },
+            { keywords: ['are you human'], answer: "No, I'm not human. I'm an AI chatbot program. I don't have feelings, body, or consciousness. I'm just code running to answer your questions." },
+            { keywords: ['can you learn'], answer: "I cannot learn from our chat. My knowledge is fixed and was added by my creator. I can only answer based on questions already in my list." },
+            { keywords: ['are you free'], answer: "Yes, I'm free to use! Ask me any question from my knowledge list." },
+            { keywords: ['what is your purpose'], answer: "My purpose is to answer your questions using my knowledge base and help you find information quickly." }
+        ];
+
+        function cleanText(text) {
+            return text.toLowerCase().replace(/[^\w\s]/g, '').trim();
+        }
+
+        function getResponse(userInput) {
+            const cleaned = cleanText(userInput);
+            
+            if (cleaned.length === 0) return "Please type a question.";
+            
+            if (cleaned.length <= 3) {
+                const directMatch = knowledgeBase.find(item => 
+                    item.keywords.some(k => k === cleaned || cleaned.includes(k))
+                );
+                if (directMatch) return directMatch.answer;
+                return "I'm here! Ask me your question.";
+            }
+
+            let bestMatch = null;
+            let bestScore = 0;
+
+            knowledgeBase.forEach(item => {
+                let score = 0;
+                item.keywords.forEach(keyword => {
+                    if (cleaned === keyword) score += 10;
+                    else if (cleaned.includes(keyword)) score += 5;
+                    else if (keyword.includes(cleaned) && cleaned.length > 3) score += 3;
+                    else {
+                        const inputWords = cleaned.split(' ');
+                        const keywordWords = keyword.split(' ');
+                        inputWords.forEach(iw => {
+                            if (keywordWords.includes(iw) && iw.length > 2) score += 1;
+                        });
+                    }
+                });
+
+                if (score > bestScore) {
+                    bestScore = score;
+                    bestMatch = item;
+                }
+            });
+
+            if (bestMatch && bestScore >= 1) {
+                return bestMatch.answer;
+            } else {
+                return "I don't have that specific info yet. Try rephrasing or use simpler keywords like 'pointer', 'fever', 'cancel order'.";
+            }
+        }
+
+        const chatBox = document.getElementById('chatBox');
+        const userInput = document.getElementById('userInput');
+        const sendBtn = document.getElementById('sendBtn');
+
+        function addMessage(text, sender) {
+            const msgDiv = document.createElement('div');
+            msgDiv.className = 'message';
+            msgDiv.innerHTML = `
+                <div class="avatar ${sender}">${sender === 'user'? 'You' : 'AI'}</div>
+                <div class="bubble">${text}</div>
+            `;
+            chatBox.appendChild(msgDiv);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function handleSend() {
+            const text = userInput.value.trim();
+            if (!text) return;
+            addMessage(text, 'user');
+            userInput.value = '';
+            setTimeout(() => {
+                addMessage(getResponse(text), 'bot');
+            }, 300);
+        }
+
+        sendBtn.addEventListener('click', handleSend);
+        userInput.addEventListener('keypress', e => { if (e.key === 'Enter') handleSend(); });
+    </script>
+</body>
+</html>
