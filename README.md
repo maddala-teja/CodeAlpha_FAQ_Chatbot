@@ -67,8 +67,7 @@ Bot: You're welcome!
 🎥 PROJECT DEMO
 
 Add your demo video link here:
-
-https://drive.google.com/your-demo-video-link
+https://drive.google.com/file/d/1JdGRJRDjgXYN42W_Wiv1PxBEUyiGswvT/view?usp=drivesdk
 
 🔗 GITHUB REPOSITORY
 
